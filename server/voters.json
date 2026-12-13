@@ -1,0 +1,12 @@
+{
+  "voters": {
+    "fp_127": {
+      "name": "saurabh",
+      "fingerprintId": 127
+    },
+    "fp_2": {
+      "name": "karan",
+      "fingerprintId": 2
+    }
+  }
+}

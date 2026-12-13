@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Blockchain Voting System Admin Panel - Manage voters, monitor results, and enroll fingerprints">
+  <title>Admin Panel | Blockchain Voting System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #06080f;
+      --bg-secondary: #0d1117;
+      --bg-card: rgba(13, 17, 23, 0.7);
+      --bg-card-solid: #0d1117;
+      --bg-card-hover: rgba(22, 27, 34, 0.9);
+      --bg-glass: rgba(13, 17, 23, 0.45);
+      --border-subtle: rgba(99, 102, 241, 0.12);
+      --border-glow: rgba(99, 102, 241, 0.35);
+      --border-glass: rgba(255, 255, 255, 0.06);
+      --text-primary: #f0f6fc;
+      --text-secondary: #8b949e;
+      --text-muted: #484f58;
+      --accent-indigo: #6366f1;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --gradient-primary: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+      --gradient-success: linear-gradient(135deg, #10b981, #06b6d4);
+      --gradient-danger: linear-gradient(135deg, #f43f5e, #e11d48);
+      --gradient-warm: linear-gradient(135deg, #f59e0b, #f97316);
+      --gradient-mesh: radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                       radial-gradient(ellipse at 80% 20%, rgba(139, 92, 246, 0.06) 0%, transparent 50%),
+                       radial-gradient(ellipse at 60% 80%, rgba(6, 182, 212, 0.04) 0%, transparent 50%);
+      --shadow-glow: 0 0 40px rgba(99, 102, 241, 0.12);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 6px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: var(--gradient-mesh);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Animated Background Orbs ─── */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 20s ease-in-out infinite;
+    }
+
+    .bg-orb-1 { width: 400px; height: 400px; background: rgba(99, 102, 241, 0.08); top: -100px; left: -100px; }
+    .bg-orb-2 { width: 300px; height: 300px; background: rgba(139, 92, 246, 0.06); bottom: -50px; right: -50px; animation-delay: -7s; }
+    .bg-orb-3 { width: 250px; height: 250px; background: rgba(6, 182, 212, 0.05); top: 50%; left: 50%; animation-delay: -14s; }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0); }
+      33% { transform: translate(30px, -30px); }
+      66% { transform: translate(-20px, 20px); }
+    }
+
+    /* ═══════════════════════════════════════════════════
+       LOGIN SCREEN
+       ═══════════════════════════════════════════════════ */
+
+    .login-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+      padding: 1rem;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.04);
+      animation: cardAppear 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes cardAppear {
+      from { opacity: 0; transform: translateY(30px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .login-logo {
+      width: 72px; height: 72px;
+      margin: 0 auto 1.5rem;
+      background: var(--gradient-primary);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 0 40px rgba(99, 102, 241, 0.25);
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.25); }
+      50% { box-shadow: 0 0 60px rgba(99, 102, 241, 0.4); }
+    }
+
+    .login-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .login-subtitle {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12), 0 0 20px rgba(99, 102, 241, 0.06);
+      background: rgba(99, 102, 241, 0.07);
+    }
+
+    .form-input::placeholder { color: var(--text-muted); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-xs);
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: var(--accent-rose);
+    }
+
+    .btn-success {
+      background: var(--gradient-success);
+      color: white;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(99, 102, 241, 0.06);
+      color: var(--text-primary);
+    }
+
+    .login-error {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      padding: 10px 14px;
+      border-radius: var(--radius-xs);
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+      display: none;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       ADMIN DASHBOARD
+       ═══════════════════════════════════════════════════ */
+
+    .dashboard { display: none; position: relative; z-index: 1; }
+
+    /* ─── Navbar ─── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 8, 15, 0.8);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 2rem;
+    }
+
+    .navbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .navbar-logo {
+      width: 38px; height: 38px;
+      background: var(--gradient-primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
+    }
+
+    .navbar-title { font-size: 1.05rem; font-weight: 800; color: var(--text-primary); letter-spacing: -0.02em; }
+    .navbar-subtitle { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--accent-indigo);
+    }
+
+    .admin-avatar {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: white;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      color: var(--accent-emerald);
+    }
+
+    .live-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      color: var(--accent-rose);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: var(--accent-rose);
+    }
+
+    /* ─── Main Content ─── */
+    .main-content {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    /* ─── Stats Row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+
+    .stat-card:nth-child(1)::before { background: var(--gradient-primary); }
+    .stat-card:nth-child(2)::before { background: var(--gradient-success); }
+    .stat-card:nth-child(3)::before { background: var(--gradient-warm); }
+    .stat-card:nth-child(4)::before { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .stat-card:nth-child(1) .stat-value { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-card:nth-child(2) .stat-value { background: var(--gradient-success); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-card:nth-child(3) .stat-value { background: var(--gradient-warm); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-card:nth-child(4) .stat-value { background: linear-gradient(135deg, #06b6d4, #3b82f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 0.7rem; word-break: break-all; }
+
+    .stat-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    /* ─── Dashboard Grid ─── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .panel-icon {
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .panel-body { padding: 1.25rem; }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* ─── Results Bars ─── */
+    .result-list { display: flex; flex-direction: column; gap: 0.85rem; }
+
+    .result-item { display: flex; flex-direction: column; gap: 5px; }
+
+    .result-info { display: flex; justify-content: space-between; align-items: center; }
+
+    .result-name { font-weight: 600; font-size: 0.88rem; }
+
+    .result-votes { font-weight: 700; font-size: 0.82rem; color: var(--accent-indigo); }
+
+    .result-bar-bg {
+      width: 100%;
+      height: 28px;
+      background: rgba(99, 102, 241, 0.06);
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .result-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+    }
+
+    .result-bar-fill.bar-0 { background: linear-gradient(90deg, #6366f1, #818cf8); }
+    .result-bar-fill.bar-1 { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .result-bar-fill.bar-2 { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+    .result-bar-fill.bar-3 { background: linear-gradient(90deg, #10b981, #34d399); }
+    .result-bar-fill.bar-4 { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .result-bar-fill.bar-5 { background: linear-gradient(90deg, #f43f5e, #fb7185); }
+
+    .result-percent {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .leading-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 2px 6px;
+      border-radius: 100px;
+      margin-left: 6px;
+    }
+
+    /* ─── Voters Table ─── */
+    .voters-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+
+    .voters-table th {
+      text-align: left;
+      padding: 8px 14px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .voters-table td {
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(99, 102, 241, 0.05);
+      transition: background 0.15s;
+    }
+
+    .voters-table tr:hover td { background: rgba(99, 102, 241, 0.03); }
+
+    .voter-name { font-weight: 600; }
+
+    .voter-id {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(99, 102, 241, 0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 100px;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .badge-voted { background: rgba(16, 185, 129, 0.1); color: var(--accent-emerald); border: 1px solid rgba(16, 185, 129, 0.2); }
+    .badge-pending { background: rgba(245, 158, 11, 0.1); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.2); }
+
+    /* ─── Enrollment Section ─── */
+    .enroll-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .enroll-form .form-group { flex: 1; min-width: 150px; }
+
+    .enroll-status {
+      margin-top: 1rem;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      display: none;
+      animation: statusAppear 0.3s ease;
+    }
+
+    @keyframes statusAppear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .enroll-status.waiting {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--accent-indigo);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .enroll-status.success {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      color: var(--accent-emerald);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .enroll-status.error {
+      background: rgba(244, 63, 94, 0.08);
+      border: 1px solid rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pulse-ring {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .enroll-status-icon {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Transaction Log ─── */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .tx-list::-webkit-scrollbar { width: 3px; }
+    .tx-list::-webkit-scrollbar-track { background: transparent; }
+    .tx-list::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(99, 102, 241, 0.03);
+      border: 1px solid rgba(99, 102, 241, 0.06);
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+
+    .tx-item:hover {
+      background: rgba(99, 102, 241, 0.06);
+      border-color: var(--border-glow);
+    }
+
+    .tx-icon {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      background: var(--gradient-primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .tx-details { flex: 1; min-width: 0; }
+    .tx-voter { font-weight: 600; font-size: 0.82rem; }
+
+    .tx-hash {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tx-meta { text-align: right; flex-shrink: 0; }
+    .tx-block { font-size: 0.7rem; font-weight: 600; color: var(--accent-cyan); }
+    .tx-time { font-size: 0.65rem; color: var(--text-muted); }
+
+    .tx-empty {
+      text-align: center;
+      padding: 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .tx-empty-icon { font-size: 2rem; margin-bottom: 0.5rem; opacity: 0.4; }
+
+    .new-tx { animation: blockPulse 1s ease-out; }
+
+    @keyframes blockPulse {
+      0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.3); }
+      70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+
+    /* ─── Toast ─── */
+    .toast-container {
+      position: fixed;
+      top: 74px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 500;
+      backdrop-filter: blur(20px);
+      animation: toastIn 0.3s ease;
+      max-width: 360px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .toast-success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+    }
+
+    .toast-error {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      color: #fda4af;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ─── Spinner ─── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    /* ─── Refresh Indicator ─── */
+    .refresh-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .refresh-ring {
+      width: 12px; height: 12px;
+      border: 2px solid var(--border-subtle);
+      border-top-color: var(--accent-indigo);
+      border-radius: 50%;
+      animation: spin 3s linear infinite;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 1024px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .navbar-inner { padding: 0 1rem; }
+      .main-content { padding: 1rem; }
+      .enroll-form { flex-direction: column; }
+      .login-card { padding: 2rem 1.5rem; }
+    }
+
+    /* ─── Scrollbar styles for voters panel ─── */
+    .voters-scroll {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .voters-scroll::-webkit-scrollbar { width: 3px; }
+    .voters-scroll::-webkit-scrollbar-track { background: transparent; }
+    .voters-scroll::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+
+    /* ─── Hardware Status Panel ─── */
+    .hw-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .hw-status-bar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-indigo), var(--accent-violet));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .hw-status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .hw-status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .hw-status-dot.online {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+      animation: hwPulse 2s ease-in-out infinite;
+    }
+
+    .hw-status-dot.offline {
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.4);
+    }
+
+    .hw-status-dot.warning {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+    }
+
+    @keyframes hwPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .hw-label {
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hw-value {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hw-value.connected { color: var(--accent-emerald); }
+    .hw-value.disconnected { color: var(--accent-rose); }
+    .hw-value.unknown { color: var(--text-muted); }
+
+    .hw-divider {
+      width: 1px;
+      height: 28px;
+      background: var(--border-subtle);
+    }
+
+    .hw-screen-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 100px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      color: var(--accent-indigo);
+    }
+
+    .hw-signal-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .hw-signal-bar {
+      width: 3px;
+      border-radius: 1px;
+      background: var(--text-muted);
+      transition: all 0.3s;
+    }
+
+    .hw-signal-bar.active { background: var(--accent-emerald); }
+    .hw-signal-bar:nth-child(1) { height: 4px; }
+    .hw-signal-bar:nth-child(2) { height: 7px; }
+    .hw-signal-bar:nth-child(3) { height: 10px; }
+    .hw-signal-bar:nth-child(4) { height: 14px; }
+
+    /* ─── AI Anomaly Panel ─── */
+    .anomaly-header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.15));
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #a78bfa;
+      animation: aiBadgePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes aiBadgePulse {
+      0%, 100% { box-shadow: 0 0 8px rgba(139, 92, 246, 0.1); }
+      50% { box-shadow: 0 0 16px rgba(139, 92, 246, 0.25); }
+    }
+
+    .anomaly-summary {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .anomaly-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .anomaly-counter .count {
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    .anomaly-counter.high { border-color: rgba(244, 63, 94, 0.3); color: var(--accent-rose); }
+    .anomaly-counter.high .count { color: var(--accent-rose); }
+    .anomaly-counter.medium { border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber); }
+    .anomaly-counter.medium .count { color: var(--accent-amber); }
+    .anomaly-counter.clear { border-color: rgba(16, 185, 129, 0.3); color: var(--accent-emerald); }
+
+    .anomaly-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .anomaly-list::-webkit-scrollbar { width: 3px; }
+    .anomaly-list::-webkit-scrollbar-track { background: transparent; }
+    .anomaly-list::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+
+    .anomaly-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      transition: all 0.3s ease;
+      animation: anomalyAppear 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    @keyframes anomalyAppear {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anomaly-item.severity-high {
+      background: rgba(244, 63, 94, 0.04);
+      border-color: rgba(244, 63, 94, 0.2);
+    }
+
+    .anomaly-item.severity-medium {
+      background: rgba(245, 158, 11, 0.04);
+      border-color: rgba(245, 158, 11, 0.2);
+    }
+
+    .anomaly-item.severity-low {
+      background: rgba(99, 102, 241, 0.04);
+      border-color: rgba(99, 102, 241, 0.15);
+    }
+
+    .anomaly-item.dismissed {
+      opacity: 0.35;
+      filter: grayscale(0.5);
+    }
+
+    .anomaly-severity-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .anomaly-severity-dot.high {
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
+      animation: hwPulse 2s ease-in-out infinite;
+    }
+
+    .anomaly-severity-dot.medium {
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+    }
+
+    .anomaly-severity-dot.low {
+      background: var(--accent-indigo);
+    }
+
+    .anomaly-details { flex: 1; min-width: 0; }
+
+    .anomaly-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anomaly-type-badge {
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--text-secondary);
+    }
+
+    .anomaly-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .anomaly-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .anomaly-metric {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.68rem;
+    }
+
+    .severity-high .anomaly-metric { background: rgba(244, 63, 94, 0.1); color: #fda4af; }
+    .severity-medium .anomaly-metric { background: rgba(245, 158, 11, 0.1); color: #fcd34d; }
+    .severity-low .anomaly-metric { background: rgba(99, 102, 241, 0.1); color: #a5b4fc; }
+
+    .anomaly-dismiss {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .anomaly-dismiss:hover {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: var(--accent-rose);
+      color: var(--accent-rose);
+    }
+
+    .anomaly-empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+    }
+
+    .anomaly-empty-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      opacity: 0.5;
+    }
+
+    .anomaly-empty-text {
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .anomaly-empty-sub {
+      font-size: 0.72rem;
+    }
+
+    .anomaly-engine-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .engine-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Orbs -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ═══════════════════════════════════════════════════
+       LOGIN SCREEN
+       ═══════════════════════════════════════════════════ -->
+  <div class="login-wrapper" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">🗳️</div>
+      <h1 class="login-title">Admin Panel</h1>
+      <p class="login-subtitle">Blockchain Voting System • Fingerprint Auth</p>
+
+      <div class="login-error" id="loginError"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input type="text" class="form-input" id="loginUsername" placeholder="Enter admin username" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn">
+          🔐 Sign In
+        </button>
+      </form>
+
+      <div class="login-footer">
+        Powered by Ethereum • Ganache Network
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       ADMIN DASHBOARD
+       ═══════════════════════════════════════════════════ -->
+  <div class="dashboard" id="dashboard">
+
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <a href="/" class="navbar-brand">
+          <div class="navbar-logo">🗳️</div>
+          <div>
+            <div class="navbar-title">Blockchain Voting System</div>
+            <div class="navbar-subtitle">Admin Panel • Ethereum</div>
+          </div>
+        </a>
+        <div class="navbar-right">
+          <div id="blockchainStatus" class="live-badge" style="cursor: pointer;" title="Ganache blockchain connection status">
+            <div class="live-dot" id="blockchainDot" style="background: var(--text-muted);"></div>
+            <span id="blockchainLabel">Checking...</span>
+          </div>
+          <div class="live-badge">
+            <div class="live-dot"></div>
+            <span>Live • Auto-refresh</span>
+          </div>
+          <div class="admin-badge">
+            <div class="admin-avatar">S</div>
+            <span id="adminName">Saurabh</span>
+          </div>
+          <button class="btn-logout" id="logoutBtn" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Votes Cast</div>
+          <div class="stat-value" id="totalVotes">0</div>
+          <div class="stat-sub">On-chain verified</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Registered Voters</div>
+          <div class="stat-value" id="totalVoters">0</div>
+          <div class="stat-sub">Fingerprint authenticated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Candidates</div>
+          <div class="stat-value" id="totalCandidates">0</div>
+          <div class="stat-sub">Smart contract</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Contract Address</div>
+          <div class="stat-value" id="contractAddr">—</div>
+          <div class="stat-sub">Ethereum Ganache</div>
+        </div>
+      </div>
+
+      <!-- Hardware Status Bar -->
+      <div class="hw-status-bar" id="hwStatusBar" style="position: relative; overflow: hidden;">
+        <div class="hw-status-item">
+          <span class="hw-label">🔧 ESP32</span>
+          <div class="hw-status-dot offline" id="espStatusDot"></div>
+          <span class="hw-value disconnected" id="espStatusText">Disconnected</span>
+        </div>
+        <div class="hw-divider"></div>
+        <div class="hw-status-item">
+          <span class="hw-label">👆 Fingerprint</span>
+          <div class="hw-status-dot offline" id="fpStatusDot"></div>
+          <span class="hw-value disconnected" id="fpStatusText">Unknown</span>
+        </div>
+        <div class="hw-divider"></div>
+        <div class="hw-status-item">
+          <span class="hw-label">📶 WiFi</span>
+          <div class="hw-signal-bars" id="wifiSignalBars">
+            <div class="hw-signal-bar"></div>
+            <div class="hw-signal-bar"></div>
+            <div class="hw-signal-bar"></div>
+            <div class="hw-signal-bar"></div>
+          </div>
+          <span class="hw-value unknown" id="wifiRssiText">—</span>
+        </div>
+        <div class="hw-divider"></div>
+        <div class="hw-status-item">
+          <span class="hw-label">📺 Screen</span>
+          <span class="hw-screen-badge" id="espScreenBadge">—</span>
+        </div>
+        <div class="hw-divider"></div>
+        <div class="hw-status-item">
+          <span class="hw-label">⏱️ Uptime</span>
+          <span class="hw-value unknown" id="espUptimeText">—</span>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="dashboard-grid">
+
+        <!-- Live Results -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: var(--gradient-primary);">📊</div>
+              Live Voting Results
+            </div>
+            <div class="refresh-indicator">
+              <div class="refresh-ring"></div>
+              <span>3s</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="result-list" id="resultsChart"></div>
+          </div>
+        </div>
+
+        <!-- Registered Voters -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: var(--gradient-success);">👥</div>
+              Registered Voters
+            </div>
+            <div class="refresh-indicator">
+              <div class="refresh-ring"></div>
+              <span>5s</span>
+            </div>
+          </div>
+          <div class="panel-body" style="padding: 0;">
+            <div class="voters-scroll">
+              <table class="voters-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Voter ID</th>
+                    <th>FP #</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="votersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enroll New Voter -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: var(--gradient-warm);">🖐️</div>
+              Enroll New Voter
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-muted);">Fingerprint enrollment via sensor</span>
+          </div>
+          <div class="panel-body">
+            <form class="enroll-form" id="enrollForm">
+              <div class="form-group">
+                <label class="form-label" for="enrollName">Voter Name</label>
+                <input type="text" class="form-input" id="enrollName" placeholder="Enter full name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="enrollUserId">User ID</label>
+                <input type="text" class="form-input" id="enrollUserId" placeholder="e.g. STU001" required>
+              </div>
+              <button type="submit" class="btn btn-success" id="enrollBtn">
+                🖐️ Authenticate & Enroll
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancelEnrollBtn" onclick="cancelEnrollment()" style="display:none;">
+                ✕ Cancel
+              </button>
+            </form>
+
+            <div class="enroll-status" id="enrollStatus">
+              <div class="pulse-ring"></div>
+              <div>
+                <div style="font-weight: 600;" id="enrollStatusTitle">Waiting for fingerprint...</div>
+                <div style="font-size: 0.75rem; opacity: 0.8;" id="enrollStatusMsg">Ask the voter to place their finger on the sensor</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Manage Candidates -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: linear-gradient(135deg, #f59e0b, #f97316);">🏛️</div>
+              Manage Candidates
+            </div>
+            <div id="candidateLockStatus" style="font-size: 0.7rem; color: var(--text-muted);">
+              Loading...
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="candidateLockBanner" style="display:none; background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.2); color: #fda4af; padding: 10px 14px; border-radius: 8px; margin-bottom: 1rem; font-size: 0.82rem;">
+              🔒 Voting has started — candidate editing is locked. Reset the election to unlock.
+            </div>
+            <table class="voters-table" id="candidatesTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Candidate Name</th>
+                  <th>Votes</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="candidatesTableBody">
+                <tr><td colspan="4" style="text-align:center; color: var(--text-muted); padding: 2rem;">Loading...</td></tr>
+              </tbody>
+            </table>
+            <div id="addCandidateSection" style="margin-top: 1rem;">
+              <form class="enroll-form" onsubmit="addCandidate(event)">
+                <div class="form-group">
+                  <label class="form-label" for="newCandidateName">Add New Candidate</label>
+                  <input type="text" class="form-input" id="newCandidateName" placeholder="Enter candidate name" required>
+                </div>
+                <button type="submit" class="btn btn-success btn-sm" id="addCandidateBtn">
+                  ➕ Add Candidate
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- 🤖 AI Anomaly Monitor -->
+        <div class="panel full-width" id="anomalyPanel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">🤖</div>
+              <div class="anomaly-header-row">
+                AI Anomaly Monitor
+                <span class="ai-badge">✦ AI-Powered</span>
+              </div>
+            </div>
+            <div class="anomaly-engine-status">
+              <div class="engine-dot"></div>
+              <span id="anomalyEngineStatus">Engine active • 0 votes tracked</span>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="anomaly-summary" id="anomalySummary">
+              <div class="anomaly-counter clear">
+                <span>✓ No anomalies detected</span>
+              </div>
+            </div>
+            <div class="anomaly-list" id="anomalyList">
+              <div class="anomaly-empty">
+                <div class="anomaly-empty-icon">🛡️</div>
+                <div class="anomaly-empty-text">All Clear</div>
+                <div class="anomaly-empty-sub">AI engine is monitoring vote patterns in real-time</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transaction Log -->
+        <div class="panel full-width">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">⛓️</div>
+              Blockchain Transaction Log
+            </div>
+            <span style="font-size: 0.7rem; color: var(--text-muted);" id="txCount">0 transactions</span>
+          </div>
+          <div class="panel-body">
+            <div class="tx-list" id="txLog">
+              <div class="tx-empty">
+                <div class="tx-empty-icon">⛓️</div>
+                <div>No transactions yet</div>
+                <div style="font-size: 0.72rem; margin-top: 4px;">Votes will appear here as blockchain transactions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /dashboard-grid -->
+    </div><!-- /main-content -->
+  </div><!-- /dashboard -->
+
+  <script>
+    // ═══════════════════════════════════════════════════
+    //  State
+    // ═══════════════════════════════════════════════════
+    const API = '';
+    let authToken = localStorage.getItem('adminToken') || null;
+    let transactions = [];
+    let lastSeenTxCount = 0;
+    let activeEnrollmentId = null;
+    let enrollPollInterval = null;
+    let refreshIntervals = [];
+
+    // HTML sanitization to prevent XSS
+    function sanitize(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Toast Notifications
+    // ═══════════════════════════════════════════════════
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        toast.style.transition = 'all 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Auth Headers
+    // ═══════════════════════════════════════════════════
+    function authHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
+      };
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Login
+    // ═══════════════════════════════════════════════════
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errorEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      if (!username || !password) return;
+
+      btn.innerHTML = '<div class="spinner"></div> Signing in...';
+      btn.disabled = true;
+      errorEl.style.display = 'none';
+
+      try {
+        const res = await fetch(`${API}/api/admin/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          authToken = data.token;
+          localStorage.setItem('adminToken', authToken);
+          showDashboard(data.admin);
+          showToast(`Welcome back, ${data.admin.name}!`);
+        } else {
+          errorEl.textContent = data.error || 'Login failed';
+          errorEl.style.display = 'block';
+        }
+      } catch (err) {
+        errorEl.textContent = 'Server unreachable. Is the backend running?';
+        errorEl.style.display = 'block';
+      }
+
+      btn.innerHTML = '🔐 Sign In';
+      btn.disabled = false;
+    });
+
+    // ═══════════════════════════════════════════════════
+    //  Logout
+    // ═══════════════════════════════════════════════════
+    async function logout() {
+      try {
+        await fetch(`${API}/api/admin/logout`, {
+          method: 'POST',
+          headers: authHeaders(),
+        });
+      } catch (e) { /* ignore */ }
+
+      authToken = null;
+      localStorage.removeItem('adminToken');
+      refreshIntervals.forEach(id => clearInterval(id));
+      refreshIntervals = [];
+
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('dashboard').style.display = 'none';
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Show Dashboard
+    // ═══════════════════════════════════════════════════
+    function showDashboard(admin) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      if (admin && admin.name) {
+        document.getElementById('adminName').textContent = admin.name;
+      }
+
+      // Clear any existing intervals first (prevents duplicates on re-login)
+      refreshIntervals.forEach(id => clearInterval(id));
+      refreshIntervals = [];
+
+      // Initial data fetch
+      fetchResults();
+      fetchVoters();
+      fetchHealth();
+      fetchDeviceStatus();
+      fetchBlockchainStatus();
+      fetchCandidates();
+
+      // Auto-refresh intervals
+      refreshIntervals.push(setInterval(fetchResults, 3000));
+      refreshIntervals.push(setInterval(fetchVoters, 5000));
+      refreshIntervals.push(setInterval(checkForNewVotes, 3000));
+      refreshIntervals.push(setInterval(fetchDeviceStatus, 3000));
+      refreshIntervals.push(setInterval(fetchBlockchainStatus, 5000));
+      refreshIntervals.push(setInterval(fetchCandidates, 5000));
+      fetchAnomalies();
+      refreshIntervals.push(setInterval(fetchAnomalies, 5000));
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Check existing session on page load
+    // ═══════════════════════════════════════════════════
+    async function checkSession() {
+      if (!authToken) return;
+
+      try {
+        const res = await fetch(`${API}/api/admin/verify`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          showDashboard(data.admin);
+        } else {
+          authToken = null;
+          localStorage.removeItem('adminToken');
+        }
+      } catch (e) {
+        // Server might be down — clear stale token so user sees login
+        authToken = null;
+        localStorage.removeItem('adminToken');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Fetch Health / Contract
+    // ═══════════════════════════════════════════════════
+    async function fetchHealth() {
+      try {
+        const res = await fetch(`${API}/api/health`);
+        const data = await res.json();
+        document.getElementById('contractAddr').textContent =
+          data.contractAddress || 'See Ganache';
+      } catch (e) {
+        document.getElementById('contractAddr').textContent = 'Offline';
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Fetch Results
+    // ═══════════════════════════════════════════════════
+    async function fetchResults() {
+      try {
+        const res = await fetch(`${API}/api/results`);
+        const data = await res.json();
+        if (data.success) {
+          renderResults(data);
+          document.getElementById('totalVotes').textContent = data.totalVotes;
+          document.getElementById('totalCandidates').textContent = data.candidates.length;
+        }
+      } catch (err) { /* offline */ }
+    }
+
+    function renderResults(data) {
+      const container = document.getElementById('resultsChart');
+      const maxVotes = Math.max(1, ...data.candidates.map(c => c.voteCount));
+      const totalVotes = data.totalVotes || 1;
+      const leadVotes = Math.max(...data.candidates.map(c => c.voteCount));
+
+      container.innerHTML = data.candidates.map((c, i) => {
+        const percent = data.totalVotes > 0 ? ((c.voteCount / totalVotes) * 100).toFixed(1) : '0.0';
+        const barWidth = data.totalVotes > 0 ? (c.voteCount / maxVotes) * 100 : 0;
+        const isLeader = c.voteCount > 0 && c.voteCount === leadVotes;
+
+        return `
+          <div class="result-item">
+            <div class="result-info">
+              <span class="result-name">
+                ${c.name}
+                ${isLeader ? '<span class="leading-badge">👑 Leading</span>' : ''}
+              </span>
+              <span class="result-votes">${c.voteCount} vote${c.voteCount !== 1 ? 's' : ''}</span>
+            </div>
+            <div class="result-bar-bg">
+              <div class="result-bar-fill bar-${i % 6}" style="width: ${Math.max(barWidth, 0)}%">
+                ${barWidth > 12 ? `<span class="result-percent">${percent}%</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Candidate Management
+    // ═══════════════════════════════════════════════════
+    let candidatesLocked = false;
+
+    async function fetchCandidates() {
+      try {
+        const res = await fetch(`${API}/api/candidates`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        candidatesLocked = data.votingStarted || false;
+        const lockStatus = document.getElementById('candidateLockStatus');
+        const lockBanner = document.getElementById('candidateLockBanner');
+        const addSection = document.getElementById('addCandidateSection');
+
+        if (candidatesLocked) {
+          lockStatus.innerHTML = '<span style="color: var(--accent-rose);">🔒 Locked</span>';
+          lockBanner.style.display = 'block';
+          addSection.style.display = 'none';
+        } else {
+          lockStatus.innerHTML = '<span style="color: var(--accent-emerald);">🔓 Editable</span>';
+          lockBanner.style.display = 'none';
+          addSection.style.display = 'block';
+        }
+
+        const tbody = document.getElementById('candidatesTableBody');
+        if (data.candidates.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--text-muted); padding: 2rem;">No candidates added yet</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = data.candidates.map(c => `
+          <tr id="candidateRow_${c.id}">
+            <td><span class="voter-id">#${c.id}</span></td>
+            <td>
+              <span class="voter-name" id="candidateName_${c.id}">${sanitize(c.name)}</span>
+              <input type="text" class="form-input" id="candidateEdit_${c.id}" value="${sanitize(c.name)}" style="display:none; padding: 6px 10px; font-size: 0.82rem; max-width: 200px;">
+            </td>
+            <td>${c.voteCount}</td>
+            <td style="text-align: right;">
+              ${candidatesLocked ? '<span style="font-size:0.7rem; color:var(--text-muted);">🔒</span>' : `
+                <span id="candidateActions_${c.id}">
+                  <button class="btn btn-ghost btn-sm" onclick="editCandidate(${c.id})" style="padding: 4px 10px; font-size: 0.72rem;">✏️ Edit</button>
+                  <button class="btn btn-danger-outline btn-sm" onclick="deleteCandidate(${c.id}, '${sanitize(c.name)}')" style="padding: 4px 10px; font-size: 0.72rem;">🗑️</button>
+                </span>
+                <span id="candidateSaveActions_${c.id}" style="display:none;">
+                  <button class="btn btn-success btn-sm" onclick="saveCandidate(${c.id})" style="padding: 4px 10px; font-size: 0.72rem;">✓ Save</button>
+                  <button class="btn btn-ghost btn-sm" onclick="cancelEditCandidate(${c.id})" style="padding: 4px 10px; font-size: 0.72rem;">✕</button>
+                </span>
+              `}
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) { /* offline */ }
+    }
+
+    function editCandidate(id) {
+      document.getElementById(`candidateName_${id}`).style.display = 'none';
+      document.getElementById(`candidateEdit_${id}`).style.display = 'inline-block';
+      document.getElementById(`candidateEdit_${id}`).focus();
+      document.getElementById(`candidateActions_${id}`).style.display = 'none';
+      document.getElementById(`candidateSaveActions_${id}`).style.display = 'inline';
+    }
+
+    function cancelEditCandidate(id) {
+      document.getElementById(`candidateName_${id}`).style.display = 'inline';
+      document.getElementById(`candidateEdit_${id}`).style.display = 'none';
+      document.getElementById(`candidateActions_${id}`).style.display = 'inline';
+      document.getElementById(`candidateSaveActions_${id}`).style.display = 'none';
+    }
+
+    async function saveCandidate(id) {
+      const newName = document.getElementById(`candidateEdit_${id}`).value.trim();
+      if (!newName) return showToast('Name cannot be empty', 'error');
+
+      try {
+        const res = await fetch(`${API}/api/candidates/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+          body: JSON.stringify({ name: newName })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Candidate renamed to "${newName}"`, 'success');
+          fetchCandidates();
+          fetchResults();
+        } else {
+          showToast(data.error || 'Failed to update', 'error');
+        }
+      } catch (err) {
+        showToast('Network error', 'error');
+      }
+    }
+
+    async function addCandidate(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCandidateName').value.trim();
+      if (!name) return;
+
+      try {
+        const res = await fetch(`${API}/api/candidates`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+          body: JSON.stringify({ name })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Candidate "${name}" added!`, 'success');
+          document.getElementById('newCandidateName').value = '';
+          fetchCandidates();
+          fetchResults();
+        } else {
+          showToast(data.error || 'Failed to add', 'error');
+        }
+      } catch (err) {
+        showToast('Network error', 'error');
+      }
+    }
+
+    async function deleteCandidate(id, name) {
+      if (!confirm(`Remove candidate "${name}"? This cannot be undone.`)) return;
+
+      try {
+        const res = await fetch(`${API}/api/candidates/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Candidate "${name}" removed`, 'success');
+          fetchCandidates();
+          fetchResults();
+        } else {
+          showToast(data.error || 'Failed to remove', 'error');
+        }
+      } catch (err) {
+        showToast('Network error', 'error');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Fetch Voters
+    // ═══════════════════════════════════════════════════
+    async function fetchVoters() {
+      try {
+        const res = await fetch(`${API}/api/voters`);
+        const data = await res.json();
+        if (data.success) {
+          renderVoters(data.voters);
+          document.getElementById('totalVoters').textContent = data.voters.length;
+        }
+      } catch (err) { /* offline */ }
+    }
+
+    function renderVoters(voters) {
+      const tbody = document.getElementById('votersTable');
+      if (voters.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--text-muted);">No voters registered yet</td></tr>';
+        return;
+      }
+      tbody.innerHTML = voters.map(v => `
+        <tr>
+          <td><span class="voter-name">${sanitize(v.name)}</span></td>
+          <td><span class="voter-id">${sanitize(v.voterId)}</span></td>
+          <td style="color: var(--text-secondary);">#${v.fingerprintId}</td>
+          <td>
+            <span class="badge ${v.hasVoted ? 'badge-voted' : 'badge-pending'}">
+              ${v.hasVoted ? '✓ Voted' : '⏳ Pending'}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-danger-outline" onclick="deleteVoter('${sanitize(v.voterId)}')" title="Delete voter">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Delete Voter
+    // ═══════════════════════════════════════════════════
+    async function deleteVoter(voterId) {
+      if (!confirm(`Delete voter ${voterId}?`)) return;
+      try {
+        const res = await fetch(`${API}/api/register/${voterId}`, {
+          method: 'DELETE',
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Deleted: ${voterId}`);
+          fetchVoters();
+        } else {
+          showToast(data.error, 'error');
+        }
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Enrollment (Browser → Server → ESP32)
+    // ═══════════════════════════════════════════════════
+    document.getElementById('enrollForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('enrollName').value.trim();
+      const userId = document.getElementById('enrollUserId').value.trim();
+
+      if (!name || !userId) return;
+
+      const btn = document.getElementById('enrollBtn');
+      btn.innerHTML = '<div class="spinner"></div> Sending...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/api/admin/enroll`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ name, userId }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          activeEnrollmentId = data.enrollment.id;
+          showEnrollStatus('waiting', 'Waiting for fingerprint...', `Ask "${name}" to place their finger on the sensor`);
+          document.getElementById('cancelEnrollBtn').style.display = 'inline-flex';
+          btn.style.display = 'none';
+
+          // Start polling for enrollment status
+          enrollPollInterval = setInterval(() => pollEnrollmentStatus(activeEnrollmentId), 1500);
+          return; // Don't reset button below
+        } else {
+          showToast(data.error, 'error');
+        }
+      } catch (err) {
+        showToast('Enrollment failed: ' + err.message, 'error');
+      }
+
+      // Only reset button if enrollment didn't start
+      btn.innerHTML = '🖐️ Authenticate & Enroll';
+      btn.disabled = false;
+    });
+
+    function showEnrollStatus(type, title, msg) {
+      const el = document.getElementById('enrollStatus');
+      el.className = `enroll-status ${type}`;
+      document.getElementById('enrollStatusTitle').textContent = title;
+      document.getElementById('enrollStatusMsg').textContent = msg;
+
+      // Update the icon based on status
+      const firstChild = el.firstElementChild;
+      if (type === 'waiting') {
+        firstChild.className = 'pulse-ring';
+        firstChild.innerHTML = '';
+      } else if (type === 'success') {
+        firstChild.className = 'enroll-status-icon';
+        firstChild.innerHTML = '✓';
+        firstChild.style.background = 'var(--accent-emerald)';
+        firstChild.style.color = 'white';
+      } else if (type === 'error') {
+        firstChild.className = 'enroll-status-icon';
+        firstChild.innerHTML = '✕';
+        firstChild.style.background = 'var(--accent-rose)';
+        firstChild.style.color = 'white';
+      }
+    }
+
+    async function pollEnrollmentStatus(enrollId) {
+      try {
+        const res = await fetch(`${API}/api/admin/enroll/${enrollId}/status`, {
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+
+        if (!data.success) return;
+
+        const enrollment = data.enrollment;
+
+        if (enrollment.status === 'completed') {
+          clearInterval(enrollPollInterval);
+          enrollPollInterval = null;
+          showEnrollStatus('success', 'Fingerprint enrolled!', `${enrollment.name} registered with FP#${enrollment.fingerprintId}`);
+          showToast(`✓ ${enrollment.name} enrolled with fingerprint #${enrollment.fingerprintId}`);
+          resetEnrollForm();
+          fetchVoters();
+        } else if (enrollment.status === 'failed') {
+          clearInterval(enrollPollInterval);
+          enrollPollInterval = null;
+          showEnrollStatus('error', 'Enrollment failed', enrollment.error || 'An error occurred on the device');
+          showToast('Enrollment failed: ' + (enrollment.error || 'Unknown error'), 'error');
+          resetEnrollForm();
+        } else if (enrollment.status === 'enrolling') {
+          showEnrollStatus('waiting', 'Sensor activated...', 'Fingerprint sensor is capturing. Hold finger steady.');
+        }
+        // "pending" = still waiting for ESP32 to pick it up
+      } catch (err) { /* ignore */ }
+    }
+
+    async function cancelEnrollment() {
+      if (!activeEnrollmentId) return;
+
+      try {
+        await fetch(`${API}/api/admin/enroll/${activeEnrollmentId}`, {
+          method: 'DELETE',
+          headers: authHeaders(),
+        });
+      } catch (e) { /* ignore */ }
+
+      if (enrollPollInterval) {
+        clearInterval(enrollPollInterval);
+        enrollPollInterval = null;
+      }
+
+      activeEnrollmentId = null;
+      document.getElementById('enrollStatus').className = 'enroll-status';
+      resetEnrollForm();
+      showToast('Enrollment cancelled');
+    }
+
+    function resetEnrollForm() {
+      document.getElementById('enrollName').value = '';
+      document.getElementById('enrollUserId').value = '';
+      document.getElementById('enrollBtn').style.display = 'inline-flex';
+      document.getElementById('enrollBtn').innerHTML = '🖐️ Authenticate & Enroll';
+      document.getElementById('enrollBtn').disabled = false;
+      document.getElementById('cancelEnrollBtn').style.display = 'none';
+      activeEnrollmentId = null;
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Transaction Log — Real Blockchain Data
+    // ═══════════════════════════════════════════════════
+    async function checkForNewVotes() {
+      try {
+        const res = await fetch(`${API}/api/votes/log`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        // Only update if there are new transactions
+        if (data.count !== lastSeenTxCount) {
+          const isNewVote = data.count > lastSeenTxCount;
+          lastSeenTxCount = data.count;
+
+          // Map server vote log to display format
+          transactions = data.votes.map(v => ({
+            voter: v.voterName || v.voter,
+            candidate: v.candidateName,
+            hash: v.transactionHash,
+            block: v.blockNumber,
+            time: new Date(v.timestamp).toLocaleTimeString(),
+          })).reverse(); // newest first
+
+          renderTransactions(isNewVote);
+        }
+      } catch (err) { /* ignore */ }
+    }
+
+    function renderTransactions(highlightFirst = false) {
+      const container = document.getElementById('txLog');
+      const countEl = document.getElementById('txCount');
+      countEl.textContent = `${transactions.length} transaction${transactions.length !== 1 ? 's' : ''}`;
+
+      if (transactions.length === 0) {
+        container.innerHTML = `
+          <div class="tx-empty">
+            <div class="tx-empty-icon">⛓️</div>
+            <div>No transactions yet</div>
+            <div style="font-size: 0.72rem; margin-top: 4px;">Votes will appear here as blockchain transactions</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = transactions.map((tx, i) => `
+        <div class="tx-item ${i === 0 && highlightFirst ? 'new-tx' : ''}">
+          <div class="tx-icon">🗳️</div>
+          <div class="tx-details">
+            <div class="tx-voter">${sanitize(tx.voter)} → ${sanitize(tx.candidate)}</div>
+            <div class="tx-hash">TX: ${sanitize(tx.hash)}</div>
+          </div>
+          <div class="tx-meta">
+            <div class="tx-block">Block #${sanitize(String(tx.block))}</div>
+            <div class="tx-time">${sanitize(tx.time)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Device Status (Hardware Indicators)
+    // ═══════════════════════════════════════════════════
+    async function fetchDeviceStatus() {
+      try {
+        const res = await fetch(`${API}/api/device/status`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        const d = data.device;
+
+        // ESP32 connection
+        const espDot = document.getElementById('espStatusDot');
+        const espText = document.getElementById('espStatusText');
+        if (d.connected) {
+          espDot.className = 'hw-status-dot online';
+          espText.className = 'hw-value connected';
+          espText.textContent = 'Connected';
+        } else {
+          espDot.className = 'hw-status-dot offline';
+          espText.className = 'hw-value disconnected';
+          espText.textContent = 'Disconnected';
+        }
+
+        // Fingerprint sensor
+        const fpDot = document.getElementById('fpStatusDot');
+        const fpText = document.getElementById('fpStatusText');
+        if (!d.connected) {
+          fpDot.className = 'hw-status-dot offline';
+          fpText.className = 'hw-value unknown';
+          fpText.textContent = 'Unknown';
+        } else if (d.fingerprint.connected) {
+          fpDot.className = 'hw-status-dot online';
+          fpText.className = 'hw-value connected';
+          fpText.textContent = `OK (${d.fingerprint.templateCount}/${d.fingerprint.capacity})`;
+        } else {
+          fpDot.className = 'hw-status-dot offline';
+          fpText.className = 'hw-value disconnected';
+          fpText.textContent = 'Not detected';
+        }
+
+        // WiFi signal strength
+        const rssiText = document.getElementById('wifiRssiText');
+        const bars = document.getElementById('wifiSignalBars').children;
+        if (d.connected && d.wifiRSSI !== null) {
+          const rssi = d.wifiRSSI;
+          rssiText.textContent = `${rssi} dBm`;
+          rssiText.className = rssi > -50 ? 'hw-value connected' : rssi > -70 ? 'hw-value' : 'hw-value disconnected';
+
+          // Activate signal bars based on RSSI
+          const strength = rssi > -50 ? 4 : rssi > -60 ? 3 : rssi > -70 ? 2 : rssi > -80 ? 1 : 0;
+          for (let i = 0; i < 4; i++) {
+            bars[i].className = i < strength ? 'hw-signal-bar active' : 'hw-signal-bar';
+          }
+        } else {
+          rssiText.textContent = '—';
+          rssiText.className = 'hw-value unknown';
+          for (let i = 0; i < 4; i++) bars[i].className = 'hw-signal-bar';
+        }
+
+        // Current screen
+        const screenBadge = document.getElementById('espScreenBadge');
+        screenBadge.textContent = d.connected ? (d.currentScreen || '—') : '—';
+
+        // Uptime
+        const uptimeText = document.getElementById('espUptimeText');
+        if (d.connected && d.uptime > 0) {
+          const h = Math.floor(d.uptime / 3600);
+          const m = Math.floor((d.uptime % 3600) / 60);
+          const s = d.uptime % 60;
+          uptimeText.textContent = h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s}s` : `${s}s`;
+          uptimeText.className = 'hw-value connected';
+        } else {
+          uptimeText.textContent = '—';
+          uptimeText.className = 'hw-value unknown';
+        }
+      } catch (err) { /* offline */ }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Blockchain Status (Ganache Connection)
+    // ═══════════════════════════════════════════════════
+    async function fetchBlockchainStatus() {
+      const dot = document.getElementById('blockchainDot');
+      const label = document.getElementById('blockchainLabel');
+      const container = document.getElementById('blockchainStatus');
+      
+      try {
+        const res = await fetch(`${API}/api/blockchain/status`, { signal: AbortSignal.timeout(4000) });
+        const data = await res.json();
+        
+        if (data.connected) {
+          dot.style.background = 'var(--accent-emerald)';
+          dot.style.animation = 'livePulse 2s ease-in-out infinite';
+          dot.style.boxShadow = '0 0 6px rgba(16, 185, 129, 0.5)';
+          label.textContent = `⛓ Block #${data.blockNumber}`;
+          label.style.color = 'var(--accent-emerald)';
+          container.title = `Ganache connected\nContract: ${data.contractAddress}\nNetwork ID: ${data.networkId}\nRPC: ${data.ganacheUrl}`;
+        } else {
+          dot.style.background = 'var(--accent-rose)';
+          dot.style.animation = 'livePulse 0.8s ease-in-out infinite';
+          dot.style.boxShadow = '0 0 6px rgba(244, 63, 94, 0.5)';
+          label.textContent = '⛓ Disconnected';
+          label.style.color = 'var(--accent-rose)';
+          container.title = `Ganache NOT connected!\nExpected: ${data.ganacheUrl}\nStart Ganache and check port.`;
+        }
+      } catch (err) {
+        dot.style.background = 'var(--accent-rose)';
+        dot.style.animation = 'livePulse 0.8s ease-in-out infinite';
+        dot.style.boxShadow = '0 0 6px rgba(244, 63, 94, 0.5)';
+        label.textContent = '⛓ Disconnected';
+        label.style.color = 'var(--accent-rose)';
+        container.title = 'Server or Ganache not reachable';
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  AI Anomaly Monitor
+    // ═══════════════════════════════════════════════════
+    let lastAnomalyCount = 0;
+
+    async function fetchAnomalies() {
+      try {
+        const res = await fetch(`${API}/api/ai/anomalies`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        // Update engine status
+        document.getElementById('anomalyEngineStatus').textContent =
+          `Engine active • ${data.engine.totalVotesTracked} votes tracked`;
+
+        // Update summary counters
+        renderAnomalySummary(data.summary);
+
+        // Render anomaly list
+        renderAnomalyList(data.anomalies);
+
+        // Toast on new anomaly
+        if (data.summary.total > lastAnomalyCount && lastAnomalyCount > 0) {
+          const newest = data.anomalies[0];
+          if (newest && !newest.dismissed) {
+            showToast(`🤖 AI Alert: ${newest.title}`, 'error');
+          }
+        }
+        lastAnomalyCount = data.summary.total;
+      } catch (err) { /* offline */ }
+    }
+
+    function renderAnomalySummary(summary) {
+      const container = document.getElementById('anomalySummary');
+      if (summary.active === 0) {
+        container.innerHTML = `
+          <div class="anomaly-counter clear">
+            <span>✓ No anomalies detected</span>
+          </div>
+        `;
+        return;
+      }
+      let html = '';
+      if (summary.high > 0) {
+        html += `<div class="anomaly-counter high"><span class="count">${summary.high}</span> High</div>`;
+      }
+      if (summary.medium > 0) {
+        html += `<div class="anomaly-counter medium"><span class="count">${summary.medium}</span> Medium</div>`;
+      }
+      if (summary.low > 0) {
+        html += `<div class="anomaly-counter"><span class="count">${summary.low}</span> Low</div>`;
+      }
+      html += `<div class="anomaly-counter" style="margin-left: auto;"><span class="count">${summary.total}</span> Total</div>`;
+      container.innerHTML = html;
+    }
+
+    function renderAnomalyList(anomalies) {
+      const container = document.getElementById('anomalyList');
+      const active = anomalies.filter(a => !a.dismissed);
+
+      if (active.length === 0) {
+        container.innerHTML = `
+          <div class="anomaly-empty">
+            <div class="anomaly-empty-icon">🛡️</div>
+            <div class="anomaly-empty-text">All Clear</div>
+            <div class="anomaly-empty-sub">AI engine is monitoring vote patterns in real-time</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = active.map(a => {
+        const time = new Date(a.timestamp).toLocaleTimeString();
+        const typeLabels = {
+          rapid_vote: 'TIMING',
+          vote_burst: 'BURST',
+          distribution_skew: 'DISTRIBUTION',
+          uniform_interval: 'PATTERN',
+        };
+        return `
+          <div class="anomaly-item severity-${a.severity} ${a.dismissed ? 'dismissed' : ''}">
+            <div class="anomaly-severity-dot ${a.severity}"></div>
+            <div class="anomaly-details">
+              <div class="anomaly-title">
+                ${sanitize(a.title)}
+                <span class="anomaly-type-badge">${typeLabels[a.type] || a.type}</span>
+              </div>
+              <div class="anomaly-desc">${sanitize(a.description)}</div>
+              <div class="anomaly-meta">
+                <span>${time}</span>
+                ${a.metric ? `<span class="anomaly-metric">${sanitize(a.metric)}</span>` : ''}
+                <span>${a.severity.toUpperCase()}</span>
+              </div>
+            </div>
+            ${!a.dismissed ? `<button class="anomaly-dismiss" onclick="dismissAnomaly('${a.id}')" title="Dismiss">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function dismissAnomaly(id) {
+      try {
+        const res = await fetch(`${API}/api/ai/anomalies/${id}/dismiss`, {
+          method: 'POST',
+          headers: authHeaders(),
+        });
+        const data = await res.json();
+        if (data.success) {
+          fetchAnomalies();
+          showToast('Anomaly dismissed');
+        }
+      } catch (err) {
+        showToast('Failed to dismiss', 'error');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  Init
+    // ═══════════════════════════════════════════════════
+    checkSession();
+  </script>
+</body>
+</html>
